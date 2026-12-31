@@ -36,7 +36,7 @@ jobs:
   ios:
     needs: web
     runs-on: macos-26
-    timeout-minutes: 110
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -63,29 +63,9 @@ jobs:
           set -o pipefail
           xcodebuild build -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath ios/build CODE_SIGN_IDENTITY=- ARCHS=arm64 2>&1 | tee /tmp/build.log | grep -E "error|warning: .*(App|Shared|Widget)/|BUILD|TEST" | sort -u | tail -60
-      - name: iPhone и iPad
-        timeout-minutes: 55
-        run: |
-          APP=ios/build/Build/Products/Debug-iphonesimulator/YAiPlayRadio.app
-          status=0
-          ios/tests/simulator.sh "iPad Pro 13-inch" ipad "$APP" || status=1
-          ios/tests/simulator.sh "iPhone 17 Pro Max" iphone "$APP" || status=1
-          tail -5 /tmp/server.log
-          exit $status
-      - name: Снимки
-        if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: ios-shots, path: shots }
-      - name: Снимки в служебную ветку ios-shots (уменьшенные, для просмотра)
-        if: always()
-        run: |
-          [ -d shots ] || exit 0
-          rm -rf /tmp/sb && mkdir /tmp/sb && cp -R shots/. /tmp/sb/
-          cp /tmp/server.log /tmp/sb/ || true
-          find /tmp/sb -name '*.png' -exec sips -Z 1300 {} \; > /dev/null
-          cd /tmp/sb && git init -q -b ios-shots && git add -A
-          git -c user.name=ios-ci -c user.email=noreply@github.com commit -qm "Снимки сборки ${GITHUB_RUN_NUMBER}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ios-shots
+      - run: tar cf /tmp/app.tar -C ios/build/Build/Products/Debug-iphonesimulator YAiPlayRadio.app
+      - uses: actions/upload-artifact@v4
+        with: { name: simulator-app, path: /tmp/app.tar }
       - name: Сборка для устройства (Release, без подписи)
         if: always()
         run: |
@@ -108,3 +88,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: YAiPlay-Radio-Xcode, path: /tmp/out }
+
+  # Каждый симулятор — на своей машине: вдвоём они её перегружают
+  check:
+    needs: ios
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: iphone, device: iPhone 17 Pro Max }
+          - { kind: ipad, device: iPad mini }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: simulator-app, path: /tmp/sim }
+      - name: Тестовая станция
+        run: |
+          nohup python3 ios/tests/server.py > /tmp/server.log 2>&1 &
+          sleep 2
+      - name: Проход по приложению
+        timeout-minutes: 32
+        run: |
+          tar xf /tmp/sim/app.tar -C /tmp/sim
+          ios/tests/simulator.sh "${{ matrix.device }}" ${{ matrix.kind }} /tmp/sim/YAiPlayRadio.app
+      - name: Снимки в служебную ветку (уменьшенные, для просмотра)
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          rm -rf /tmp/sb && mkdir /tmp/sb && cp -R shots/. /tmp/sb/
+          find /tmp/sb -name '*.png' -exec sips -Z 1300 {} \; > /dev/null
+          cd /tmp/sb && git init -q -b shots && git add -A
+          git -c user.name=ios-ci -c user.email=noreply@github.com commit -qm "Снимки сборки ${GITHUB_RUN_NUMBER}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" shots:ios-shots-${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ios-shots-${{ matrix.kind }}", path: shots }

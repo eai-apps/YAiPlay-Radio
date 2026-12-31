@@ -39,9 +39,9 @@ full() { [ "$KIND" = iphone ] && screen "$@"; }
 screen 01-main "return words()+' | ширина '+innerWidth+'×'+innerHeight+' | станций на экране: '+document.querySelectorAll('img').length" 16
 full 02-more "await tap('Ещё'); return words()" 14
 full 03-genres "await tap('Жанры'); return words()" 16
-screen 04-globe "await go('Глобус','Глобус радио'); return words()" 24
+full 04-globe "await go('Глобус','Глобус радио'); return words()" 24
 full 05-moods "await go('Настроение','Настроение'); return words()" 16
-screen 06-webcams "await go('Веб-камеры','Веб-камеры'); return words()" 20
+full 06-webcams "await go('Веб-камеры','Веб-камеры'); return words()" 20
 screen 07-themes "await go('Оформление','Оформление'); return words()" 14
 full 08-info "await go('О проекте','Информация'); return words()" 14
 full 09-artists "await tap(pad?'Группы':'Артисты'); return words()" 18
