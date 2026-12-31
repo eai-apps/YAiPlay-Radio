@@ -48,6 +48,9 @@ const EDITS: [string, string | RegExp, string][] = [
   ['constants/themes.ts', 'Gold VIP', 'Gold'],
   // Тексты и ссылки из админки сайта в приложение не попадают — только данные
   ['context/YAiSettingsContext.tsx', '  // Версию задаёт код, а не файл контента', "  for (const k of ['appTitle', 'appSubtitle', 'customLogoUrl', 'telegramUrl', 'customLinks', 'customTvChannels', 'partners', 'heroTitle', 'heroSubtitle', 'versionChangelog', 'dmcaPolicy', 'allowedStreamHosts', 'adminLock']) delete c[k];\n  if (c.hiddenSections) c.hiddenSections = c.hiddenSections.filter((x: string) => x !== 'pro' && x !== 'nativeplayer');"],
+  // Выключенные владельцем разделы помним на устройстве: они не мелькают при запуске и не появляются без интернета
+  ['context/YAiSettingsContext.tsx', 'useState<SiteContent>({})', "useState<SiteContent>(() => sanitizeSiteContent(readJson('YAi_site_content_v1')))"],
+  ['context/YAiSettingsContext.tsx', '        setPublished(pub);\n', "        setPublished(pub);\n        try {\n          if (Object.keys(pub).length) localStorage.setItem('YAi_site_content_v1', JSON.stringify(pub));\n        } catch {}\n"],
   ['context/YAiSettingsContext.tsx', "telegramUrl: 'https://t.me/YAiPlayer'", "telegramUrl: ''"],
   ['context/YAiSettingsContext.tsx', /customLinks: \[[\s\S]*?\n  \],/, 'customLinks: [],'],
   ['context/YAiSettingsContext.tsx', 'напишите нам через официальный Telegram-канал', 'напишите нам через форму поддержки'],

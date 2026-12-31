@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlarmClock, CheckCircle2, Radio, Sliders, Sparkles, Video, X } from 'lucide-react';
 import { YAiLogo } from '../../src/components/YAiLogo';
+import { isSectionHidden } from '../../src/utils/visibility';
 import { useYAiSettings } from '../../src/context/YAiSettingsContext';
 
 const FEATURES = [
@@ -34,7 +35,9 @@ export const AboutModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {[
               { icon: Radio, title: 'Десятки тысяч станций мира', text: 'Каталог Radio Browser: страны, жанры, артисты, настроение.' },
-              { icon: Video, title: 'Веб-камеры и 3D-глобус', text: 'Города и курорты мира, станции на вращающемся глобусе.' },
+              isSectionHidden(settings, 'webcams')
+                ? { icon: Video, title: '3D-глобус', text: 'Станции на вращающемся глобусе.' }
+                : { icon: Video, title: 'Веб-камеры и 3D-глобус', text: 'Города и курорты мира, станции на вращающемся глобусе.' },
               { icon: Sliders, title: 'Максимальное качество звука', text: 'Лучший поток станции, а при плохой связи — режим «Слабый интернет».' },
               { icon: AlarmClock, title: 'Будильник и таймер сна', text: 'Просыпайтесь и засыпайте под любимую станцию.' },
             ].map(({ icon: Icon, title, text }) => (
