@@ -54,7 +54,14 @@ struct IcyParser {
         let rest = text[from.upperBound...]
         guard let to = rest.range(of: "';") ?? rest.range(of: "'", options: .backwards) else { return nil }
         let t = rest[..<to.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? nil : t
+        return t.isEmpty ? nil : tidy(t)
+    }
+
+    /// Служебный формат части станций (Virgin Radio и др.): «Песня~Артист~~2007~~238~…» → «Артист - Песня»
+    static func tidy(_ t: String) -> String {
+        let f = t.components(separatedBy: "~").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard f.count >= 4, !f[0].isEmpty else { return t }
+        return f[1].isEmpty ? f[0] : "\(f[1]) - \(f[0])"
     }
 
     /// UTF-8; иначе Windows-1251 (русские станции), если почти все «не латинские» байты похожи на кириллицу; иначе Latin-1

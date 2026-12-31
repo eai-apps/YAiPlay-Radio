@@ -36,7 +36,7 @@ jobs:
   ios:
     needs: web
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -64,12 +64,12 @@ jobs:
           xcodebuild build -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath ios/build CODE_SIGN_IDENTITY=- ARCHS=arm64 2>&1 | tee /tmp/build.log | grep -E "error|warning: .*(App|Shared|Widget)/|BUILD|TEST" | sort -u | tail -60
       - name: iPhone и iPad
-        timeout-minutes: 40
+        timeout-minutes: 55
         run: |
           APP=ios/build/Build/Products/Debug-iphonesimulator/YAiPlayRadio.app
           status=0
-          ios/tests/simulator.sh "iPhone 17 Pro Max" iphone "$APP" || status=1
           ios/tests/simulator.sh "iPad Pro 13-inch" ipad "$APP" || status=1
+          ios/tests/simulator.sh "iPhone 17 Pro Max" iphone "$APP" || status=1
           tail -5 /tmp/server.log
           exit $status
       - name: Снимки

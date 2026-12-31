@@ -24,6 +24,8 @@ check(titles == ["Кино - Группа крови"], "ICY: название �
 check(IcyParser.title("StreamTitle='Ленинград';".data(using: .windowsCP1251)!) == "Ленинград", "ICY: Windows-1251")
 check(IcyParser.title("StreamTitle='Beyoncé - Déjà Vu';".data(using: .isoLatin1)!) == "Beyoncé - Déjà Vu", "ICY: Latin-1")
 
+check(IcyParser.title("StreamTitle='Working Class Hero~Green Day~~2007~~238~2026-12-31T17:53:41~Virgin Radio';".data(using: .utf8)!) == "Green Day - Working Class Hero", "ICY: служебный формат с «~»")
+
 // Живой поток с тестовой станции
 for (path, name) in [("live.mp3", "MP3"), ("live.aac", "AAC")] {
     let s = YAiStream()
