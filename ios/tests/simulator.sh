@@ -24,13 +24,16 @@ const text=()=>document.body.innerText;
 const words=()=>{const m=text().match(/(?<![\p{L}\p{N}])(PRO|VIP|PREMIUM|APK|Android|купить|платн\p{L}*|подписк\p{L}*|админ\p{L}*)(?![\p{L}\p{N}])/giu);return m?'СЛОВА: '+m.join(', '):'слова чисто'};
 JS
 
+# Снимок экрана плеера иногда зависает и подвешивает всю машину — не дольше 90 секунд
+shot() { perl -e 'alarm 90; exec @ARGV' xcrun simctl io "$SIM" screenshot "$DIR/$1.png" > /dev/null 2>&1 || echo "снимок $1 не получился"; }
+
 screen() { # имя, код, секунд до снимка, [аргументы]
   local name="$1" js="$2" sec="$3"; shift 3
   echo "[YAi] ---- $name" >> "$DIR/native.log"
   xcrun simctl terminate "$SIM" $ID 2>/dev/null
   xcrun simctl launch "$SIM" $ID -YAiJS "$LIB $js" "$@" > /dev/null || BAD=1
   sleep "$sec"
-  xcrun simctl io "$SIM" screenshot "$DIR/$name.png" > /dev/null 2>&1
+  [ -n "$NOSHOT" ] || shot "$name"
 }
 
 # Графика симулятора на GitHub очень медленная: обычно короткий проход, все экраны — с YAI_FULL=1
@@ -55,16 +58,24 @@ s=json.dumps(['test-live-0001','YAi Test FM','http://127.0.0.1:8765/live.mp3',''
 print('yaiplayradio://open?h=%23st%3D'+base64.urlsafe_b64encode(s.encode()).decode().rstrip('='))")
 PLAY="await tap('Слушать'); for(let k=0;k<40&&!text().includes('Проверка');k++)await wait(250); const ok=text().includes('Проверка')?'песня видна':'ПЕСНИ НЕТ';"
 # Первое подключение в только что созданном симуляторе бывает дольше 9 секунд — разогрев, результат не считаем
-screen 11-first "$PLAY return 'разогрев: '+(ok[0]==='п')" 24 -YAiOpen "$ST"
+NOSHOT=1 screen 11-first "$PLAY return 'разогрев: '+(ok[0]==='п')" 24 -YAiOpen "$ST"
 # Настоящая станция из каталога
 screen 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
+[ "$KIND" = iphone ] && NOSHOT=1 # на iPhone здесь важен звук, а не снимок
 screen 12-player "$PLAY await wait(1500); return ok+' | '+words()" 24 -YAiOpen "$ST"
 full 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
 full 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
 xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 12 # приложение в фоне
-xcrun simctl io "$SIM" screenshot "$DIR/15-background.png" > /dev/null 2>&1
+shot 15-background
 xcrun simctl launch "$SIM" $ID > /dev/null; sleep 4
-xcrun simctl io "$SIM" screenshot "$DIR/16-back.png" > /dev/null 2>&1
+[ -n "$NOSHOT" ] || shot 16-back
+
+# Обрыв связи: станция пропала на 12 секунд и вернулась — приложение должно заиграть снова само
+echo "[YAi] ---- 18-reconnect" >> "$DIR/native.log"
+pkill -f ios/tests/server.py; sleep 12
+nohup python3 ios/tests/server.py >> /tmp/server.log 2>&1 &
+sleep 45
+echo "[YAi] ---- end" >> "$DIR/native.log"
 
 kill $LOG
 cp "$DIR/native.log" /tmp/n.log
@@ -74,4 +85,5 @@ xcrun simctl shutdown "$SIM"
 grep -q "js FAIL\|СЛОВА:\|ПЕСНИ НЕТ" /tmp/n.log && BAD=1
 grep -q "playing via engine" /tmp/n.log || { echo "Плеер не заиграл"; BAD=1; }
 grep -q "playing=1 state=2" /tmp/n.log || { echo "В фоне звук не идёт"; BAD=1; }
+sed -n '/18-reconnect/,/---- end/p' /tmp/n.log | grep -q "playing via engine" || { echo "После обрыва не заиграл"; BAD=1; }
 exit $BAD
