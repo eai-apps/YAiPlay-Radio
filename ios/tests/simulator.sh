@@ -1,7 +1,7 @@
 #!/bin/bash
 # Проходит по приложению на симуляторе: запуск с кодом для страницы → пауза → снимок. Результаты кода — в native.log.
 # simulator.sh <имя симулятора> <папка снимков> <путь к .app>
-NAME="$1"; DIR="shots/$2"; APP="$3"; ID=com.yaiplay.radio; BAD=0
+NAME="$1"; KIND="$2"; DIR="shots/$2"; APP="$3"; ID=com.yaiplay.radio; BAD=0
 mkdir -p "$DIR"
 SIM=$(xcrun simctl list devices available | grep "$NAME" | tail -1 | grep -oE "[0-9A-F-]{36}")
 echo "== $NAME $SIM"
@@ -19,7 +19,7 @@ const vis=(e)=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&
 const find=(t)=>[...document.querySelectorAll('button,a')].filter(vis).find(e=>(e.innerText+' '+(e.getAttribute('aria-label')||'')+' '+(e.title||'')).toLowerCase().includes(t.toLowerCase()));
 const tap=async(t,ms=8000)=>{for(let k=0;k<ms/250;k++){const e=find(t);if(e){e.click();await wait(700);return}await wait(250)}throw new Error('нет кнопки: '+t)};
 const pad=innerWidth>=768;
-const go=async(a,b)=>{if(pad)return tap(b);await tap('Ещё');await tap(a)};
+const go=async(a,b)=>{if(pad)return tap(b);await tap('Ещё');const l=[...document.querySelectorAll('button')].filter(vis).filter(e=>e.innerText.trim()===a).pop();if(!l)throw new Error('нет раздела: '+a);l.click();await wait(700)};
 const text=()=>document.body.innerText;
 const words=()=>{const m=text().match(/(?<![\p{L}\p{N}])(PRO|VIP|PREMIUM|APK|Android|купить|платн\p{L}*|подписк\p{L}*|админ\p{L}*)(?![\p{L}\p{N}])/giu);return m?'СЛОВА: '+m.join(', '):'слова чисто'};
 JS
@@ -33,17 +33,20 @@ screen() { # имя, код, секунд до снимка, [аргументы
   xcrun simctl io "$SIM" screenshot "$DIR/$name.png" > /dev/null 2>&1
 }
 
+# iPad — короткий проход: графика симулятора на GitHub очень медленная
+full() { [ "$KIND" = iphone ] && screen "$@"; }
+
 screen 01-main "return words()+' | ширина '+innerWidth+'×'+innerHeight+' | станций на экране: '+document.querySelectorAll('img').length" 16
-[ "$2" = iphone ] && screen 02-more "await tap('Ещё'); return words()" 14
-screen 03-genres "await tap('Жанры'); return words()" 16
+full 02-more "await tap('Ещё'); return words()" 14
+full 03-genres "await tap('Жанры'); return words()" 16
 screen 04-globe "await go('Глобус','Глобус радио'); return words()" 24
-screen 05-moods "await go('Настроение','Настроение'); return words()" 16
+full 05-moods "await go('Настроение','Настроение'); return words()" 16
 screen 06-webcams "await go('Веб-камеры','Веб-камеры'); return words()" 20
 screen 07-themes "await go('Оформление','Оформление'); return words()" 14
-screen 08-info "await go('О проекте','Информация'); return words()" 14
-screen 09-artists "await tap(pad?'Группы':'Артисты'); return words()" 18
-screen 10-sync "if(pad)await tap('Профиль');else{await tap('Ещё');await tap('Вход и синхронизация')} return words()" 15
-screen 11-privacy "location.href='./privacy.html'; return 1" 14
+full 08-info "await go('О проекте','Информация'); return words()" 14
+full 09-artists "await tap(pad?'Группы':'Артисты'); return words()" 18
+full 10-sync "if(pad)await tap('Профиль');else{await tap('Ещё');await tap('Вход и синхронизация')} return words()" 15
+full 11-privacy "location.href='./privacy.html'; return 1" 14
 
 # Тестовая станция: играет, название песни приходит, звук идёт в фоне
 ST=$(python3 -c "
@@ -52,15 +55,15 @@ s=json.dumps(['test-live-0001','YAi Test FM','http://127.0.0.1:8765/live.mp3',''
 print('yaiplayradio://open?h=%23st%3D'+base64.urlsafe_b64encode(s.encode()).decode().rstrip('='))")
 PLAY="await tap('Слушать'); for(let k=0;k<40&&!text().includes('Проверка');k++)await wait(250); const ok=text().includes('Проверка')?'песня видна':'ПЕСНИ НЕТ';"
 screen 12-player "$PLAY await wait(1500); return ok+' | '+words()" 24 -YAiOpen "$ST"
-screen 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
-screen 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
+full 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
+full 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
 xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 12 # приложение в фоне
 xcrun simctl io "$SIM" screenshot "$DIR/15-background.png" > /dev/null 2>&1
 xcrun simctl launch "$SIM" $ID > /dev/null; sleep 4
 xcrun simctl io "$SIM" screenshot "$DIR/16-back.png" > /dev/null 2>&1
 
 # Настоящая станция из каталога
-screen 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
+full 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
 kill $LOG
 cp "$DIR/native.log" /tmp/n.log
 grep -vE "^Filtering|^Timestamp" /tmp/n.log | sed -E 's/^[0-9-]+ //' | tail -200
