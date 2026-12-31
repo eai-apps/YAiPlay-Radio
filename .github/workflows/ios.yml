@@ -1,0 +1,111 @@
+name: iOS — сборка и проверка
+# Приложение для iPhone и iPad. Ничего не публикует: собирает, проверяет на симуляторах, складывает снимки и проект Xcode.
+on:
+  push:
+    branches: [test/ios]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  YAI_VERSION: '1.0.0'
+  YAI_BUILD: ${{ github.run_number }}
+  YAI_TEAM: ''
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Сайт по-прежнему собирается
+        run: npm run build
+      - name: Веб-часть для App Store и поиск запрещённых слов
+        run: npm run build:ios
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-ios, path: dist-ios }
+
+  ios:
+    needs: web
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist-ios, path: dist-ios }
+      - name: Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "^--|Pro Max|13-inch"
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Тестовая станция
+        run: |
+          nohup python3 ios/tests/server.py > /tmp/server.log 2>&1 &
+          sleep 2
+      - name: Звуковой тракт (MP3, AAC, название песни, спектр)
+        run: |
+          swiftc -O -o /tmp/audio-test ios/tests/main.swift ios/App/IcyParser.swift ios/App/YAiSpectrum.swift ios/App/YAiStream.swift
+          /tmp/audio-test
+      - name: Проект Xcode
+        env: { YAI_APP_ID: com.yaiplay.radio }
+        run: node ios/prepare.mjs && cd ios && xcodegen
+      - name: Сборка для симулятора
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build CODE_SIGN_IDENTITY=- ARCHS=arm64 2>&1 | tee /tmp/build.log | grep -E "error|warning: .*(App|Shared|Widget)/|BUILD|TEST" | sort -u | tail -60
+      - name: iPhone и iPad
+        run: |
+          status=0
+          run=$(ls ios/build/Build/Products/*.xctestrun)
+          for d in "iPhone 17 Pro Max:iphone" "iPad Pro 13-inch:ipad"; do
+            name="${d%%:*}"; dir="${d##*:}"
+            id=$(xcrun simctl list devices available | grep "$name" | tail -1 | grep -oE "[0-9A-F-]{36}")
+            echo "== $name $id"
+            xcrun simctl boot "$id" || true
+            xcrun simctl bootstatus "$id" -b > /dev/null
+            xcrun simctl spawn "$id" defaults write -g AppleLanguages -array ru
+            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+            TEST_RUNNER_SHOT_DIR="$PWD/shots/$dir" xcodebuild test-without-building -xctestrun "$run" -destination "id=$id" -resultBundlePath "/tmp/$dir.xcresult" 2>&1 | grep -E "error:|Test Case|passed|failed" | tail -40
+            [ "${PIPESTATUS[0]}" = 0 ] || status=1
+            xcrun simctl spawn "$id" log show --last 15m --predicate 'eventMessage CONTAINS "[YAi]"' --style compact > "shots/$dir/native.log" 2>/dev/null || true
+            tail -25 "shots/$dir/native.log" || true
+            xcrun simctl shutdown "$id" || true
+          done
+          cat /tmp/server.log | tail -20
+          exit $status
+      - name: Снимки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ios-shots, path: shots }
+      - name: Сборка для устройства (Release, без подписи)
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | sort -u
+          APP=$(ls -d ios/build/Build/Products/Release-iphoneos/YAiPlayRadio.app)
+          du -sh "$APP"; ls "$APP" "$APP/PlugIns"
+          plutil -p "$APP/Info.plist" | grep -E "Bundle(Identifier|Short|Version)|Minimum|SDK|Background" 
+          # В самом приложении тоже не должно быть слов о покупках и ссылок на загрузки
+          ! strings "$APP/YAiPlayRadio" "$APP/PlugIns/YAiWidget.appex/YAiWidget" | grep -iwE "vip|premium|\.apk|android tv|iptv|rustore"
+      - name: Проект для MacBook (установка на свой iPhone)
+        if: always()
+        env: { YAI_APP_ID: com.yaiplay.radio.test }
+        run: |
+          rm -rf ios/build ios/*.xcodeproj
+          node ios/prepare.mjs && (cd ios && xcodegen)
+          mkdir -p "/tmp/out/YAiPlay Radio"
+          cp -R ios/YAiPlayRadio.xcodeproj ios/App ios/Shared ios/Widget ios/UITests "/tmp/out/YAiPlay Radio/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: YAiPlay-Radio-Xcode, path: /tmp/out }

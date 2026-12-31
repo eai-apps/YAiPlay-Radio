@@ -11,3 +11,13 @@ logo1.png
 
 # Android (Capacitor) — папка генерируется при сборке
 /android
+
+# iOS — веб-часть приложения и проект Xcode собираются скриптами
+/dist-ios
+/ios/*.xcodeproj
+/ios/build
+/ios/App/Resources/generated
+/ios/App/Info.plist
+/ios/App/App.entitlements
+/ios/Widget/Info.plist
+/ios/Widget/Widget.entitlements

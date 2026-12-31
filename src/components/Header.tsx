@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { CountrySelect } from './CountrySelect';
 import { BitrateFilter, Language, MainTab } from '../types/radio';
+import { isIosNative, nativeSpeech, nativeSpeechStop } from '../services/nativeBridge';
 import { TRANSLATIONS } from '../i18n/translations';
 import { useYAiSettings } from '../context/YAiSettingsContext';
 import { useAudio } from '../context/AudioPlayerContext';
@@ -80,6 +81,17 @@ export const Header: React.FC<HeaderProps> = ({
         recognitionRef.current.stop();
       }
       setIsListening(false);
+      return;
+    }
+
+    // iPhone / iPad: распознавание речи системы (в WebView веб-версия ненадёжна)
+    if (isIosNative()) {
+      setIsListening(true);
+      recognitionRef.current = { stop: nativeSpeechStop };
+      nativeSpeech(language === 'ru' ? 'ru-RU' : language === 'de' ? 'de-DE' : 'en-US')
+        .then((r) => r.text && onSearchChange(r.text))
+        .catch((e) => alert(e?.message || 'Голосовой ввод сейчас недоступен'))
+        .finally(() => setIsListening(false));
       return;
     }
 

@@ -1,5 +1,5 @@
 /**
- * Нативный плеер Android (Media3/ExoPlayer из YAiNativePlugin).
+ * Нативный плеер приложений (Android — Media3/ExoPlayer, iOS — AVAudioEngine/AVPlayer; YAiNativePlugin).
  *
  * NativeAudio ведёт себя как обычный <audio> (src, play(), pause(), volume, paused, readyState, события
  * playing / pause / waiting / error / canplay), поэтому остальной код плеера не меняется.
@@ -37,12 +37,12 @@ export function detectNativePlayer(): Promise<number[] | null> {
   if (!detected) {
     detected = (async () => {
       try {
-        if (Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('YAiNative')) return null;
+        if (Capacitor.getPlatform() === 'web' || !Capacitor.isPluginAvailable('YAiNative')) return null;
         const info = await P.playerInfo();
         if (!(info?.version >= 1 && Array.isArray(info.bands))) return null;
         nativeVersion = info.version;
         // Аварийный выключатель из админки (Видимость → «Нативный плеер Android»): все вернутся на старый плеер
-        if (await nativeSwitchedOff()) return null;
+        if (Capacitor.getPlatform() === 'android' && (await nativeSwitchedOff())) return null;
         return info.bands;
       } catch {
         return null; // старый APK — метода нет
@@ -158,6 +158,13 @@ export class NativeAudio extends EventTarget {
   set volume(v: number) {
     this._volume = Math.max(0, Math.min(1, v));
     P.playerVolume({ volume: this._volume }).catch(() => {});
+  }
+
+  /** iOS: станцию уже включил нативный плеер (экран блокировки, виджет, CarPlay) — только запоминаем её */
+  adopt(url: string, playing: boolean) {
+    this._src = url;
+    this.paused = !playing;
+    this.readyState = playing ? 4 : 0;
   }
 
   play(): Promise<void> {

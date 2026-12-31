@@ -1,0 +1,109 @@
+# Проект Xcode собирает XcodeGen: node ios/prepare.mjs && (cd ios && xcodegen)
+name: YAiPlayRadio
+options:
+  createIntermediateGroups: true
+  deploymentTarget: { iOS: "16.4" }
+  developmentLanguage: ru
+packages:
+  Capacitor:
+    url: https://github.com/ionic-team/capacitor-swift-pm.git
+    exactVersion: 7.6.11
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: ${YAI_VERSION}
+    CURRENT_PROJECT_VERSION: ${YAI_BUILD}
+    YAI_APP_ID: ${YAI_APP_ID}
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ${YAI_TEAM}
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  YAiPlayRadio:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["Resources/generated"]
+      - Shared
+      - { path: App/Resources/generated/public, type: folder, buildPhase: resources }
+      - { path: App/Resources/generated/capacitor.config.json, buildPhase: resources }
+      - { path: App/Resources/generated/alarm.wav, buildPhase: resources }
+    dependencies:
+      - { package: Capacitor, product: Capacitor }
+      - { package: Capacitor, product: Cordova }
+      - target: YAiWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YAI_APP_ID)
+        PRODUCT_NAME: YAiPlayRadio
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) YAI_APP
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: ["group.$(YAI_APP_ID)"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: YAiPlay Radio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [ru, en, de]
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchStoryboardName: LaunchScreen
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        YAiAppGroup: group.$(YAI_APP_ID)
+        CFBundleURLTypes: [{ CFBundleURLName: $(YAI_APP_ID), CFBundleURLSchemes: [yaiplayradio] }]
+        # Многие радиостанции до сих пор вещают по http
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+        NSMicrophoneUsageDescription: Микрофон нужен только для голосового поиска станций, когда вы нажимаете кнопку микрофона.
+        NSSpeechRecognitionUsageDescription: Речь распознаётся только для голосового поиска станций.
+        NSAlarmKitUsageDescription: Чтобы радио-будильник прозвенел в выбранное время, даже если приложение закрыто.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - { UISceneConfigurationName: Phone, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate }
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - { UISceneConfigurationName: CarPlay, UISceneClassName: CPTemplateApplicationScene, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlayScene }
+  YAiWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YAI_APP_ID).widget
+        SKIP_INSTALL: YES
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: ["group.$(YAI_APP_ID)"]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: YAiPlay Radio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YAiAppGroup: group.$(YAI_APP_ID)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  YAiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: YAiPlayRadio }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YAI_APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  YAiPlayRadio:
+    build: { targets: { YAiPlayRadio: all, YAiUITests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [YAiUITests] }
+    archive: { config: Release }

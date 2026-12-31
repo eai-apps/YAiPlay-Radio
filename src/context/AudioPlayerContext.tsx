@@ -5,7 +5,7 @@ import { setStream, loadHls, preloadHlsIfNeeded } from '../services/hlsAudio';
 import { detectNativePlayer, NativeAudio, loadSound, applySound, getSystemVolume, setSystemVolume, hasNativeSession, setNativeMeta } from '../services/nativeAudio';
 import { stationCard } from '../services/lockArtwork';
 import { probeStream, markGeoBlocked, clearGeoBlocked, myNetwork } from '../services/streamCheck';
-import { hasNative, nativeNowPlaying, nativeSetAlarm, nativeStopAlarm, nativeLaunchAction, onNative } from '../services/nativeBridge';
+import { hasNative, isIosNative, nativeNowPlaying, nativeQueue, nativeSetAlarm, nativeSleep, nativeState, nativeStopAlarm, nativeLaunchAction, onNative } from '../services/nativeBridge';
 
 // Свежие данные эксклюзивных станций (битрейты и запасные потоки) — чинят старые копии в избранном/истории
 const exclusiveById = new Map<string, Station>();
@@ -1140,15 +1140,22 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {}
     // Android-приложение: системный будильник — сработает, даже если приложение закрыто
     const [hh, mm] = (newAlarm.time || '07:30').split(':').map((x) => parseInt(x, 10) || 0);
-    nativeSetAlarm({
+    const answer = nativeSetAlarm({
       enabled: !!newAlarm.enabled && !!newAlarm.stationUrl,
       hour: hh,
       minute: mm,
       days: newAlarm.days || [],
       url: newAlarm.stationUrl || '',
       name: newAlarm.stationName || 'YAiPlay Radio',
+      id: newAlarm.stationUuid,
       fadeSec: newAlarm.fadeDurationSec || 20,
     });
+    // iPhone / iPad: без разрешения система будильник не покажет — говорим об этом сразу
+    if (isIosNative() && newAlarm.enabled) {
+      answer.then((r) => {
+        if (r && !r.exact) alert('Будильник не сработает без разрешения. Откройте «Настройки» → «YAiPlay Radio» и разрешите будильники и уведомления.');
+      });
+    }
   }, []);
 
   // ALARM CLOCK WATCHER (в Android-приложении будильник нативный — этот не нужен)
@@ -1290,6 +1297,73 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
+  // ---- iPhone / iPad: при выключенном экране страница «спит», поэтому «дальше/назад», виджет и CarPlay
+  // обслуживает нативный плеер. Ему — список станций; обратно забираем то, что он включил сам. ----
+  useEffect(() => {
+    if (!isIosNative() || !currentStation) return;
+    const list = playlist.length ? playlist : [currentStation];
+    const at = Math.max(0, list.findIndex((s) => s.stationuuid === currentStation.stationuuid));
+    const from = Math.max(0, at - 50);
+    const item = (s: Station) => ({
+      id: s.stationuuid,
+      name: s.name || 'Радио',
+      url: s.stationuuid === currentStation.stationuuid ? streamUrlRef.current || pickStream(s).url : pickStream(s).url,
+      subtitle: [s.country, (s.tags || '').split(',')[0]].filter(Boolean).join(' · '),
+      art: s.favicon || '',
+    });
+    nativeQueue(list.slice(from, from + 150).map(item), currentStation.stationuuid);
+  }, [playlist, currentStation]);
+  const adoptRef = useRef<() => void>(() => {});
+  adoptRef.current = async () => {
+    const n = await nativeState();
+    if (!n) return;
+    if (n.sleep >= 0) setSleepTimerRemainingSec(Math.round(n.sleep));
+    else {
+      setSleepTimerRemainingSec(null);
+      setSleepTimerMinutes(null);
+    }
+    if (!n.id || !n.url) return;
+    const cur = currentStationRef.current;
+    if (cur?.stationuuid !== n.id) {
+      let fav: Station[] = [];
+      try {
+        fav = JSON.parse(localStorage.getItem('YAi_favorites_v2') || '[]');
+      } catch {}
+      const st =
+        [...playlistRef.current, ...recentStations, ...(Array.isArray(fav) ? fav : [])].find((s) => s?.stationuuid === n.id) ||
+        exclusiveById.get(n.id) ||
+        ({ stationuuid: n.id, name: n.name, url: n.url, url_resolved: n.url, country: n.subtitle } as Station);
+      currentStationRef.current = st;
+      streamUrlRef.current = n.url;
+      startedRef.current = true;
+      setCurrentStation(st);
+      setCurrentTrackTitle('');
+      setError(null);
+      setIsLoading(false);
+      setRecentStations((prev) => {
+        const updated = [st, ...prev.filter((p) => p.stationuuid !== st.stationuuid)].slice(0, 12);
+        try {
+          localStorage.setItem(RECENT_KEY, JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+    }
+    const a = audioRef.current;
+    if (a instanceof NativeAudio) a.adopt(n.url, n.playing);
+    setIsPlaying(n.playing);
+  };
+  useEffect(() => {
+    if (!isIosNative() || !nativeEngine) return;
+    const pull = () => document.visibilityState === 'visible' && adoptRef.current();
+    pull();
+    document.addEventListener('visibilitychange', pull);
+    const off = onNative('remote', (a) => a === 'adopt' && adoptRef.current());
+    return () => {
+      document.removeEventListener('visibilitychange', pull);
+      off();
+    };
+  }, [nativeEngine]);
+
   // Sleep timer interval with gentle fade-out in final 30 seconds
   useEffect(() => {
     if (sleepTimerRemainingSec === null) return;
@@ -1305,7 +1379,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     // Fade-out during last 20 seconds
-    if (sleepTimerRemainingSec <= 20 && audioRef.current) {
+    if (sleepTimerRemainingSec <= 20 && audioRef.current && !isIosNative()) {
       const fadeFactor = sleepTimerRemainingSec / 20;
       audioRef.current.volume = Math.max(0.02, (sysVolRef.current ? 1 : volume) * fadeFactor);
     }
@@ -1318,6 +1392,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [sleepTimerRemainingSec, isPlaying, volume]);
 
   const setSleepTimer = useCallback((minutes: number | null) => {
+    nativeSleep(minutes === null ? 0 : minutes * 60); // iOS: отсчёт и затухание ведёт нативный плеер
     setSleepTimerMinutes(minutes);
     if (minutes === null) {
       setSleepTimerRemainingSec(null);
@@ -1343,7 +1418,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const art = hasTrack ? await fetchAlbumArtFromItunes(currentTrackTitle).catch(() => null) : null;
       if (cancelled) return;
       if (art) return setLockArt({ src: art, sizes: '600x600', type: 'image/jpeg' });
-      if (isNativeApp) return setLockArt(null); // в Android — логотип станции, как раньше
+      if (isNativeApp && !isIosNative()) return setLockArt(null); // в Android — логотип станции, как раньше
       const card = await stationCard(st).catch(() => '');
       if (!cancelled) setLockArt(card ? { src: card, sizes: '512x512', type: 'image/png' } : null);
     })();

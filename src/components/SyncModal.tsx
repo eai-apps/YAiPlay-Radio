@@ -6,6 +6,8 @@ import { useAudio } from '../context/AudioPlayerContext';
 import { useYAiSettings } from '../context/YAiSettingsContext';
 import { fetchStationsByUuids } from '../services/radioApi';
 import { api, hasApi, userSession } from '../services/apiService';
+import { isIosNative, nativeShare, nativeShareFile } from '../services/nativeBridge';
+import { PUBLIC_SITE } from '../services/share';
 import { syncNow, lastSyncAt } from '../services/syncService';
 import { LogIn, LogOut, UserPlus, RefreshCw, Loader2, Trash2 } from 'lucide-react';
 
@@ -15,7 +17,7 @@ const IMPORT_HASH = 'fav=';
 /** Ссылка, открыв которую на другом устройстве, получишь то же избранное. */
 export function buildTransferLink(favorites: Station[]): string {
   const ids = favorites.map((s) => s.stationuuid).filter(Boolean);
-  const base = window.location.href.split('#')[0];
+  const base = isIosNative() ? PUBLIC_SITE : window.location.href.split('#')[0];
   return `${base}#${IMPORT_HASH}${ids.join(',')}`;
 }
 
@@ -90,6 +92,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({ onClose }) => {
   };
 
   const shareLink = async () => {
+    if (isIosNative()) return void nativeShare(`${settings.appTitle}: моё избранное`, link);
     if (navigator.share) {
       try {
         await navigator.share({ title: `${settings.appTitle}: моё избранное`, url: link });
@@ -98,6 +101,8 @@ export const SyncModal: React.FC<SyncModalProps> = ({ onClose }) => {
   };
 
   const download = (content: string, name: string, type: string) => {
+    // В приложении iOS «скачать файл» нельзя — системное окно «Сохранить в Файлы / отправить»
+    if (isIosNative()) return void nativeShareFile(name, content);
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

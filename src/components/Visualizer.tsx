@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useAudio } from '../context/AudioPlayerContext';
 import { onSpectrum } from '../services/nativeAudio';
+import { isIosNative } from '../services/nativeBridge';
 import { useLiteMode } from '../utils/liteMode';
 
 /**
@@ -13,16 +14,22 @@ const BARS = 32;
 
 const VisualizerInner: React.FC<{ className?: string; dense?: boolean }> = ({ className = '', dense = false }) => {
   const { isPlaying, nativeEngine } = useAudio();
+  const ios = isIosNative();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const target = useRef<number[]>(new Array(BARS).fill(0));
   const playingRef = useRef(isPlaying);
   playingRef.current = isPlaying;
 
+  // Последний настоящий спектр. iOS: у HLS-станций его нет — тогда рисуем анимацию «в такт».
+  const lastSpectrum = useRef(0);
+
   // Настоящий спектр от нативного плеера
   useEffect(() => {
     if (!nativeEngine) return;
     return onSpectrum((b) => {
-      if (b.length) target.current = b;
+      if (!b.length) return;
+      target.current = b;
+      lastSpectrum.current = performance.now();
     });
   }, [nativeEngine]);
 
@@ -47,7 +54,7 @@ const VisualizerInner: React.FC<{ className?: string; dense?: boolean }> = ({ cl
       }
       const playing = playingRef.current;
       let src = target.current;
-      if (!nativeEngine) {
+      if (!nativeEngine || (ios && t - lastSpectrum.current > 1500)) {
         // Анимация «в такт»: медленные волны + «удары» примерно 2 раза в секунду
         const beat = Math.pow(Math.max(0, Math.sin(t / 240)), 6);
         src = seeds.map((s, i) => {
