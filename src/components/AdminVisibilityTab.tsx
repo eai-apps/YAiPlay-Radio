@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { YAiSettings } from '../types/radio';
 import { COUNTRIES } from '../constants/countries';
-import { TOGGLABLE_SECTIONS, CountryScope } from '../utils/visibility';
+import { TOGGLABLE_SECTIONS, IOS_SECTIONS, CountryScope } from '../utils/visibility';
 import { BLOCKED_STATIONS } from '../constants/streamPolicy';
 
 interface Props {
@@ -81,6 +81,55 @@ export const AdminVisibilityTab: React.FC<Props> = ({ settings, onChange }) => {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Разделы приложения для iPhone / iPad */}
+      <section className="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-white mb-1">📱 Приложение для iPhone и iPad</h3>
+            <p className="text-xs text-zinc-400 max-w-xl">
+              Действует только в приложении из App Store: сайт и Android не меняются. После «🚀 Опубликовать» применится, когда человек снова откроет приложение.
+              Раздел, выключенный выше для всего сайта, не появится и здесь.
+            </p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <button
+              onClick={() => onChange({ hiddenSections: [...new Set([...hiddenSections, 'webcams@ios'])] })}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-violet-500 text-zinc-950"
+            >
+              📻 Только радио
+            </button>
+            <button
+              onClick={() => onChange({ hiddenSections: hiddenSections.filter((x) => !x.endsWith('@ios')) })}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800"
+            >
+              Включить всё
+            </button>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {IOS_SECTIONS.map((s) => {
+            const id = `${s.id}@ios`;
+            const everywhere = hiddenSections.includes(s.id);
+            const on = !everywhere && !hiddenSections.includes(id);
+            return (
+              <button
+                key={id}
+                onClick={() => toggleSection(id)}
+                disabled={everywhere}
+                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-left disabled:opacity-50"
+              >
+                <span className={`text-sm ${on ? 'text-white' : 'text-zinc-500 line-through'}`}>{s.label}</span>
+                {everywhere ? <span className="text-[11px] text-zinc-500">выключен везде</span> : <span className={switchCls(on)}><span className={knob(on)} /></span>}
+              </button>
+            );
+          })}
+          <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 opacity-50">
+            <span className="text-sm text-zinc-500 line-through">📺 Телеканалы</span>
+            <span className="text-[11px] text-zinc-500">нет в App Store</span>
+          </div>
         </div>
       </section>
 

@@ -21,6 +21,9 @@ export const isStoreBuild: boolean =
 export const isRuStoreBuild: boolean =
   isNativeApp && typeof navigator !== 'undefined' && /YAi-RuStore/.test(navigator.userAgent || '');
 
+/** Приложение для iPhone / iPad: в его сборке этот файл подменяет ios/web/platform.ts, где стоит true */
+export const isIosStoreBuild: boolean = false;
+
 /** Что убираем из ТВ в версии для RuStore */
 export const RUSTORE_TV_BLOCK = {
   countries: ['RU', 'UA'],
