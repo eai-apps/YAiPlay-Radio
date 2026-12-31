@@ -92,18 +92,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         YAiAppGroup: group.$(YAI_APP_ID)
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
-  YAiUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources: [UITests]
-    dependencies: [{ target: YAiPlayRadio }]
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(YAI_APP_ID).uitests
-        GENERATE_INFOPLIST_FILE: YES
 schemes:
   YAiPlayRadio:
-    build: { targets: { YAiPlayRadio: all, YAiUITests: [test] } }
+    build: { targets: { YAiPlayRadio: all } }
     run: { config: Debug }
-    test: { config: Debug, targets: [YAiUITests] }
     archive: { config: Release }

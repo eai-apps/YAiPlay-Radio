@@ -63,6 +63,7 @@ const EDITS: [string, string | RegExp, string][] = [
   ['services/share.ts', /export function openInAppLink[\s\S]*?\n\}/, 'export function openInAppLink(_hash: string): string | null {\n  return null;\n}'],
   ['App.tsx', /\s*\/\/ Набрали #admin в адресе[\s\S]*?\n  \}, \[\]\);/, ''],
   ['App.tsx', 'FREE RADIO', 'WORLD RADIO'],
+  ['context/YAiSettingsContext.tsx', /APP_VERSION = 'v[^']*'/, `APP_VERSION = 'v${process.env.YAI_VERSION || '1.0.0'}'`],
   // Слова о цене в приложении не нужны: оно всё открыто сразу
   ['App.tsx', 'Тысячи бесплатных радиостанций', 'Тысячи радиостанций'],
   ['App.tsx', /(>\s*)Бесплатно(\s*<)/, '>Эквалайзер<'],
@@ -85,6 +86,16 @@ const RENAME: [RegExp, string][] = [
   [/(\n\s*)Crown,/g, '$1Palette as Crown,'],
   [/, Crown,/g, ', Palette as Crown,'],
 ];
+
+/** Часы и батарея iPhone / iPad: полоса сверху, шапка и боковое меню начинаются под ней */
+const SAFE_AREA = `
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:45;background:rgba(9,9,11,.92);pointer-events:none}
+header.sticky{top:env(safe-area-inset-top)}
+@media (min-width:768px){
+  aside.h-screen{padding-top:calc(env(safe-area-inset-top) + 1rem)}
+  header.sticky{top:0;padding-top:calc(env(safe-area-inset-top) + .625rem)}
+  main{padding-top:max(1.5rem,env(safe-area-inset-top))}
+}`;
 
 function appStore(): Plugin {
   const used = new Set<number>();
@@ -121,6 +132,7 @@ function appStore(): Plugin {
       order: 'pre',
       handler: (html) =>
         html
+          .replace('</head>', `<style>${SAFE_AREA}</style>\n  </head>`)
           .replace('тысячи бесплатных радиостанций', 'тысячи радиостанций')
           .replace(/\s*<!-- iPhone: тёмная заставка[\s\S]*?(?=\s*<!-- Тёмный фон)/, '')
           .replace(/\s*<meta property="og:[^>]*>/g, '')

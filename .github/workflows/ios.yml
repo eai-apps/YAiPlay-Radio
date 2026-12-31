@@ -61,27 +61,16 @@ jobs:
       - name: Сборка для симулятора
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -destination 'generic/platform=iOS Simulator' \
+          xcodebuild build -project ios/YAiPlayRadio.xcodeproj -scheme YAiPlayRadio -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath ios/build CODE_SIGN_IDENTITY=- ARCHS=arm64 2>&1 | tee /tmp/build.log | grep -E "error|warning: .*(App|Shared|Widget)/|BUILD|TEST" | sort -u | tail -60
       - name: iPhone и iPad
+        timeout-minutes: 25
         run: |
+          APP=ios/build/Build/Products/Debug-iphonesimulator/YAiPlayRadio.app
           status=0
-          run=$(ls ios/build/Build/Products/*.xctestrun)
-          for d in "iPhone 17 Pro Max:iphone" "iPad Pro 13-inch:ipad"; do
-            name="${d%%:*}"; dir="${d##*:}"
-            id=$(xcrun simctl list devices available | grep "$name" | tail -1 | grep -oE "[0-9A-F-]{36}")
-            echo "== $name $id"
-            xcrun simctl boot "$id" || true
-            xcrun simctl bootstatus "$id" -b > /dev/null
-            xcrun simctl spawn "$id" defaults write -g AppleLanguages -array ru
-            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-            TEST_RUNNER_SHOT_DIR="$PWD/shots/$dir" xcodebuild test-without-building -xctestrun "$run" -destination "id=$id" -resultBundlePath "/tmp/$dir.xcresult" 2>&1 | grep -E "error:|Test Case|passed|failed" | tail -40
-            [ "${PIPESTATUS[0]}" = 0 ] || status=1
-            xcrun simctl spawn "$id" log show --last 15m --predicate 'eventMessage CONTAINS "[YAi]"' --style compact > "shots/$dir/native.log" 2>/dev/null || true
-            tail -25 "shots/$dir/native.log" || true
-            xcrun simctl shutdown "$id" || true
-          done
-          cat /tmp/server.log | tail -20
+          ios/tests/simulator.sh "iPhone 17 Pro Max" iphone "$APP" || status=1
+          ios/tests/simulator.sh "iPad Pro 13-inch" ipad "$APP" || status=1
+          tail -5 /tmp/server.log
           exit $status
       - name: Снимки
         if: always()
@@ -115,7 +104,7 @@ jobs:
           rm -rf ios/build ios/*.xcodeproj
           node ios/prepare.mjs && (cd ios && xcodegen)
           mkdir -p "/tmp/out/YAiPlay Radio"
-          cp -R ios/YAiPlayRadio.xcodeproj ios/App ios/Shared ios/Widget ios/UITests "/tmp/out/YAiPlay Radio/"
+          cp -R ios/YAiPlayRadio.xcodeproj ios/App ios/Shared ios/Widget "/tmp/out/YAiPlay Radio/"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: YAiPlay-Radio-Xcode, path: /tmp/out }

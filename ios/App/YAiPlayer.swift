@@ -61,6 +61,7 @@ final class YAiPlayer: NSObject {
     private var fadeTimer: Timer?
 
     // Карточка
+    private var lastTitle = ""
     private var metaTitle = "YAiPlay Radio"
     private var metaArtist = ""
     private var metaArt = ""
@@ -124,6 +125,7 @@ final class YAiPlayer: NSObject {
         retries = 0
         startedOnce = false
         lastState = ""
+        lastTitle = ""
         pausedAt = nil
         if u.isEmpty { setPlaying(false) }
     }
@@ -471,6 +473,8 @@ final class YAiPlayer: NSObject {
     }
 
     private func title(_ t: String) {
+        guard t != lastTitle else { return } // станции повторяют название каждые несколько секунд
+        lastTitle = t
         NSLog("[YAi] title: %@", t)
         onTitle?(t)
         // Песня на экране блокировки меняется сама, даже если страница «спит»

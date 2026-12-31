@@ -56,8 +56,32 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 class MainViewController: CAPBridgeViewController {
+    #if DEBUG
+    /// Автопроверка на GitHub: -YAiJS <код> выполняется на странице после запуска, результат — в журнал
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-YAiJS"), i + 1 < args.count else { return }
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+            let p = YAiPlayer.shared
+            NSLog("[YAi] beat: want=%d playing=%d state=%d", p.want ? 1 : 0, p.playing ? 1 : 0, UIApplication.shared.applicationState.rawValue)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
+            self?.webView?.callAsyncJavaScript(args[i + 1], arguments: [:], in: nil, in: .page) { r in
+                switch r {
+                case .success(let v): NSLog("[YAi] js: %@", "\(v)")
+                case .failure(let e): NSLog("[YAi] js FAIL: %@", "\(e)")
+                }
+            }
+        }
+    }
+    #endif
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(YAiNativePlugin())
+        #if DEBUG
+        webView?.isInspectable = true
+        #endif
         webView?.allowsBackForwardNavigationGestures = false
         webView?.scrollView.bounces = false
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
