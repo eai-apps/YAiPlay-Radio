@@ -33,8 +33,8 @@ screen() { # имя, код, секунд до снимка, [аргументы
   xcrun simctl io "$SIM" screenshot "$DIR/$name.png" > /dev/null 2>&1
 }
 
-# iPad — короткий проход: графика симулятора на GitHub очень медленная
-full() { [ "$KIND" = iphone ] && screen "$@"; }
+# Графика симулятора на GitHub очень медленная: обычно короткий проход, все экраны — с YAI_FULL=1
+full() { [ -n "$YAI_FULL" ] && screen "$@"; }
 
 screen 01-main "return words()+' | ширина '+innerWidth+'×'+innerHeight+' | станций на экране: '+document.querySelectorAll('img').length" 16
 full 02-more "await tap('Ещё'); return words()" 14
@@ -54,6 +54,10 @@ import base64,json
 s=json.dumps(['test-live-0001','YAi Test FM','http://127.0.0.1:8765/live.mp3','','Test'],separators=(',',':'))
 print('yaiplayradio://open?h=%23st%3D'+base64.urlsafe_b64encode(s.encode()).decode().rstrip('='))")
 PLAY="await tap('Слушать'); for(let k=0;k<40&&!text().includes('Проверка');k++)await wait(250); const ok=text().includes('Проверка')?'песня видна':'ПЕСНИ НЕТ';"
+# Первое подключение в только что созданном симуляторе бывает дольше 9 секунд — разогрев, результат не считаем
+screen 11-first "$PLAY return 'разогрев: '+(ok[0]==='п')" 24 -YAiOpen "$ST"
+# Настоящая станция из каталога
+screen 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
 screen 12-player "$PLAY await wait(1500); return ok+' | '+words()" 24 -YAiOpen "$ST"
 full 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
 full 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
@@ -62,8 +66,6 @@ xcrun simctl io "$SIM" screenshot "$DIR/15-background.png" > /dev/null 2>&1
 xcrun simctl launch "$SIM" $ID > /dev/null; sleep 4
 xcrun simctl io "$SIM" screenshot "$DIR/16-back.png" > /dev/null 2>&1
 
-# Настоящая станция из каталога
-full 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
 kill $LOG
 cp "$DIR/native.log" /tmp/n.log
 grep -vE "^Filtering|^Timestamp" /tmp/n.log | sed -E 's/^[0-9-]+ //' | tail -200

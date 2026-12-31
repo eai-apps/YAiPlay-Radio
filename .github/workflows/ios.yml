@@ -99,7 +99,7 @@ jobs:
       matrix:
         include:
           - { kind: iphone, device: iPhone 17 Pro Max }
-          - { kind: ipad, device: iPad mini }
+          - { kind: ipad, device: iPad Air 11-inch }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -112,7 +112,9 @@ jobs:
         timeout-minutes: 32
         run: |
           tar xf /tmp/sim/app.tar -C /tmp/sim
-          ios/tests/simulator.sh "${{ matrix.device }}" ${{ matrix.kind }} /tmp/sim/YAiPlayRadio.app
+          ios/tests/simulator.sh "${{ matrix.device }}" ${{ matrix.kind }} /tmp/sim/YAiPlayRadio.app || status=1
+          echo "--- сервер"; cat /tmp/server.log | tail -20
+          exit ${status:-0}
       - name: Снимки в служебную ветку (уменьшенные, для просмотра)
         if: always()
         run: |

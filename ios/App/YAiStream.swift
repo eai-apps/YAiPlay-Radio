@@ -77,6 +77,7 @@ final class YAiStream: NSObject, URLSessionDataDelegate {
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         guard !finished, let http = response as? HTTPURLResponse else { return completionHandler(.cancel) }
+        NSLog("[YAi] answer: %d %@", http.statusCode, http.mimeType ?? "")
         if http.statusCode >= 400 {
             completionHandler(.cancel)
             return end(.failed("HTTP \(http.statusCode)"))

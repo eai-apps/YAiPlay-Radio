@@ -283,6 +283,7 @@ final class YAiPlayer: NSObject {
             case .failed(let why): self.reconnect(why)
             }
         }
+        NSLog("[YAi] connect: %@", u.host ?? "")
         s.start(u)
     }
 
