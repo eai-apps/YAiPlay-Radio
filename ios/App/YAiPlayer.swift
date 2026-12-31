@@ -25,6 +25,9 @@ final class YAiPlayer: NSObject {
     private(set) var playing = false
     private var startedOnce = false
     private var retries = 0
+    /// Идёт восстановление после обрыва: движок не останавливаем, иначе iOS усыпит приложение в фоне
+    private var rescue = false
+    private var bgTask = UIBackgroundTaskIdentifier.invalid
     private var lastState = ""
     private var pausedAt: Date?
     private var epoch = 0
@@ -114,9 +117,37 @@ final class YAiPlayer: NSObject {
     // MARK: - Команды веб-части
 
     func load(_ u: String) {
+        // Страница при зависании дольше 12 с сама включает ту же станцию заново. Это продолжение
+        // восстановления, а не новый запуск: иначе первый же отказ считался бы «станция не работает».
+        let again = want && startedOnce && u == url && !u.isEmpty
+        let tries = retries
         want = false
         nativeDriven = false
+        rescue = again && engineMode
         prepare(u)
+        if again {
+            startedOnce = true
+            retries = tries
+        } else {
+            endRescue()
+        }
+    }
+
+    private func beginRescue() {
+        rescue = engineMode
+        guard bgTask == .invalid else { return }
+        bgTask = UIApplication.shared.beginBackgroundTask(withName: "yai.reconnect") { [weak self] in self?.endBgTask() }
+    }
+
+    private func endRescue() {
+        rescue = false
+        endBgTask()
+    }
+
+    private func endBgTask() {
+        guard bgTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(bgTask)
+        bgTask = .invalid
     }
 
     private func prepare(_ u: String) {
@@ -146,6 +177,7 @@ final class YAiPlayer: NSObject {
 
     func pause() {
         want = false
+        endRescue()
         pausedAt = Date()
         fadeTimer?.invalidate()
         if engineMode {
@@ -164,6 +196,7 @@ final class YAiPlayer: NSObject {
 
     func stop() {
         want = false
+        endRescue()
         teardown()
         setPlaying(false)
     }
@@ -225,6 +258,7 @@ final class YAiPlayer: NSObject {
         if let l = list { queue = l }
         current = it
         remember(it)
+        endRescue()
         prepare(it.url)
         nativeDriven = true
         setMeta(title: it.name, artist: it.subtitle.isEmpty ? "YAiPlay Radio" : it.subtitle, art: it.art)
@@ -399,6 +433,7 @@ final class YAiPlayer: NSObject {
     private func started() {
         startedOnce = true
         skips = 0
+        endRescue()
         let e = epoch
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
             if let s = self, s.epoch == e, s.playing { s.retries = 0 }
@@ -408,12 +443,14 @@ final class YAiPlayer: NSObject {
         emit("playing", "")
     }
 
-    /// Уже играло и оборвалось — тихо переподключаемся (до 6 раз). Не стартовало — ошибка: веб-часть проверит станцию.
+    /// Уже играло и оборвалось — тихо переподключаемся: на экране около минуты, в фоне около 5 минут (тоннель, лифт). Не стартовало — ошибка: веб-часть проверит станцию.
     private func reconnect(_ why: String) {
         guard want else { return }
         NSLog("[YAi] lost: %@", why)
-        guard startedOnce, retries < 6 else { return fail(why) }
+        let limit = UIApplication.shared.applicationState == .active ? 10 : 40
+        guard startedOnce, retries < limit else { return fail(why) }
         retries += 1
+        beginRescue()
         if !playing { emit("buffering", "reconnect:" + why) }
         let e = epoch, system = !engineMode
         DispatchQueue.main.asyncAfter(deadline: .now() + min(8, 1.5 * Double(retries))) { [weak self] in
@@ -423,6 +460,7 @@ final class YAiPlayer: NSObject {
     }
 
     private func fail(_ why: String) {
+        endRescue()
         teardown()
         setPlaying(false)
         if nativeDriven, UIApplication.shared.applicationState != .active, skips < 5, queue.count > 1 {
@@ -441,7 +479,7 @@ final class YAiPlayer: NSObject {
         node.stop()
         queued = 0
         held = false
-        if engine.isRunning { engine.pause() }
+        if engine.isRunning && !rescue { engine.pause() }
         avObservers.forEach { $0.invalidate() }
         avObservers = []
         if let item = av?.currentItem {

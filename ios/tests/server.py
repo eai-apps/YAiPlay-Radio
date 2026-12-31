@@ -24,5 +24,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 ahead = n * 8000 / 12000 - 4 - (time.time() - t0)  # 96 кбит/с, запас 4 с
                 if ahead > 0: time.sleep(ahead)
         except (BrokenPipeError, ConnectionResetError): pass
-class S(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
+class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    def server_bind(self): # без поиска имени машины: на macOS он может длиться минуту
+        socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address
 S(('127.0.0.1', 8765), H).serve_forever()

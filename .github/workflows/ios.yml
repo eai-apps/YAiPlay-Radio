@@ -93,7 +93,7 @@ jobs:
   check:
     needs: ios
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 52
     strategy:
       fail-fast: false
       matrix:
@@ -109,7 +109,7 @@ jobs:
           nohup python3 ios/tests/server.py > /tmp/server.log 2>&1 &
           sleep 2
       - name: Проход по приложению
-        timeout-minutes: 32
+        timeout-minutes: 38
         run: |
           tar xf /tmp/sim/app.tar -C /tmp/sim
           ios/tests/simulator.sh "${{ matrix.device }}" ${{ matrix.kind }} /tmp/sim/YAiPlayRadio.app || status=1

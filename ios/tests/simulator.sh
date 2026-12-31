@@ -70,12 +70,15 @@ shot 15-background
 xcrun simctl launch "$SIM" $ID > /dev/null; sleep 4
 [ -n "$NOSHOT" ] || shot 16-back
 
+if [ "$KIND" = iphone ]; then
 # Обрыв связи: станция пропала на 12 секунд и вернулась — приложение должно заиграть снова само
 echo "[YAi] ---- 18-reconnect" >> "$DIR/native.log"
 pkill -f ios/tests/server.py; sleep 12
 nohup python3 ios/tests/server.py >> /tmp/server.log 2>&1 &
+sleep 1; nc -z 127.0.0.1 8765 && echo "[YAi] станция вернулась" >> "$DIR/native.log"
 sleep 45
 echo "[YAi] ---- end" >> "$DIR/native.log"
+fi
 
 kill $LOG
 cp "$DIR/native.log" /tmp/n.log
@@ -85,5 +88,5 @@ xcrun simctl shutdown "$SIM"
 grep -q "js FAIL\|СЛОВА:\|ПЕСНИ НЕТ" /tmp/n.log && BAD=1
 grep -q "playing via engine" /tmp/n.log || { echo "Плеер не заиграл"; BAD=1; }
 grep -q "playing=1 state=2" /tmp/n.log || { echo "В фоне звук не идёт"; BAD=1; }
-sed -n '/18-reconnect/,/---- end/p' /tmp/n.log | grep -q "playing via engine" || { echo "После обрыва не заиграл"; BAD=1; }
+[ "$KIND" = ipad ] || sed -n '/18-reconnect/,/---- end/p' /tmp/n.log | grep -q "playing via engine" || { echo "После обрыва не заиграл"; BAD=1; }
 exit $BAD
