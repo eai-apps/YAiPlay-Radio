@@ -99,6 +99,7 @@ jobs:
       matrix:
         include:
           - { kind: iphone, device: iPhone 17 Pro Max }
+          - { kind: audio, device: iPhone 17 Pro Max }
           - { kind: ipad, device: iPad Air 11-inch }
     steps:
       - uses: actions/checkout@v4

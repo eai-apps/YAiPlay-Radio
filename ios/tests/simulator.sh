@@ -29,6 +29,8 @@ shot() { perl -e 'alarm 90; exec @ARGV' xcrun simctl io "$SIM" screenshot "$DIR/
 
 screen() { # имя, код, секунд до снимка, [аргументы]
   local name="$1" js="$2" sec="$3"; shift 3
+  # audio — только звук, без снимков: они подвешивают машину, и журнал теряет строки
+  [ "$KIND" = audio ] && { case "$name" in 11-first|12-player) ;; *) return ;; esac; }
   echo "[YAi] ---- $name" >> "$DIR/native.log"
   xcrun simctl terminate "$SIM" $ID 2>/dev/null
   xcrun simctl launch "$SIM" $ID -YAiJS "$LIB $js" "$@" > /dev/null || BAD=1
@@ -56,28 +58,34 @@ ST=$(python3 -c "
 import base64,json
 s=json.dumps(['test-live-0001','YAi Test FM','http://127.0.0.1:8765/live.mp3','','Test'],separators=(',',':'))
 print('yaiplayradio://open?h=%23st%3D'+base64.urlsafe_b64encode(s.encode()).decode().rstrip('='))")
-PLAY="await tap('Слушать'); for(let k=0;k<40&&!text().includes('Проверка');k++)await wait(250); const ok=text().includes('Проверка')?'песня видна':'ПЕСНИ НЕТ';"
+PLAY="for(let k=0;k<60&&!text().includes('YAi Test FM');k++)await wait(250); await tap('Слушать'); for(let k=0;k<40&&!text().includes('Проверка');k++)await wait(250); const ok=text().includes('Проверка')?'песня видна':'ПЕСНИ НЕТ';"
 # Первое подключение в только что созданном симуляторе бывает дольше 9 секунд — разогрев, результат не считаем
 NOSHOT=1 screen 11-first "$PLAY return 'разогрев: '+(ok[0]==='п')" 24 -YAiOpen "$ST"
 # Настоящая станция из каталога
 screen 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
-[ "$KIND" = iphone ] && NOSHOT=1 # на iPhone здесь важен звук, а не снимок
+[ "$KIND" != ipad ] && NOSHOT=1 # на iPhone здесь важен звук, а не снимок
 screen 12-player "$PLAY await wait(1500); return ok+' | '+words()" 24 -YAiOpen "$ST"
 full 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
 full 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
 xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 12 # приложение в фоне
-shot 15-background
+[ "$KIND" = audio ] || shot 15-background
 xcrun simctl launch "$SIM" $ID > /dev/null; sleep 4
 [ -n "$NOSHOT" ] || shot 16-back
 
-if [ "$KIND" = iphone ]; then
-# Обрыв связи: станция пропала на 12 секунд и вернулась — приложение должно заиграть снова само
-echo "[YAi] ---- 18-reconnect" >> "$DIR/native.log"
-pkill -f ios/tests/server.py; sleep 12
-nohup python3 ios/tests/server.py >> /tmp/server.log 2>&1 &
-sleep 1; nc -z 127.0.0.1 8765 && echo "[YAi] станция вернулась" >> "$DIR/native.log"
-sleep 45
-echo "[YAi] ---- end" >> "$DIR/native.log"
+if [ "$KIND" = audio ]; then
+# Обрыв связи: станция пропала и вернулась — приложение должно заиграть снова само
+drop() { # имя, секунд без станции
+  echo "[YAi] ---- $1" >> "$DIR/native.log"
+  pkill -f ios/tests/server.py; sleep "$2"
+  nohup python3 ios/tests/server.py >> /tmp/server.log 2>&1 &
+  sleep 1; nc -z 127.0.0.1 8765 && echo "[YAi] станция вернулась" >> "$DIR/native.log"
+  sleep 40
+  echo "[YAi] ---- end $1" >> "$DIR/native.log"
+}
+drop 18-screen 30   # на экране, дольше 12-секундного таймера страницы
+xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 15
+drop 19-background 30
+drop 20-tunnel 120
 fi
 
 kill $LOG
@@ -88,5 +96,8 @@ xcrun simctl shutdown "$SIM"
 grep -q "js FAIL\|СЛОВА:\|ПЕСНИ НЕТ" /tmp/n.log && BAD=1
 grep -q "playing via engine" /tmp/n.log || { echo "Плеер не заиграл"; BAD=1; }
 grep -q "playing=1 state=2" /tmp/n.log || { echo "В фоне звук не идёт"; BAD=1; }
-[ "$KIND" = ipad ] || sed -n '/18-reconnect/,/---- end/p' /tmp/n.log | grep -q "playing via engine" || { echo "После обрыва не заиграл"; BAD=1; }
+for d in 18-screen 19-background 20-tunnel; do
+  [ "$KIND" = audio ] || break
+  sed -n "/---- $d/,/---- end $d/p" /tmp/n.log | sed -n '/станция вернулась/,$p' | grep -q "playing via engine" || { echo "После обрыва не заиграл: $d"; BAD=1; }
+done
 exit $BAD
