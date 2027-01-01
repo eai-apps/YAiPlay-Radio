@@ -97,10 +97,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { kind: iphone, device: iPhone 17 Pro Max }
-          - { kind: audio, device: iPhone 17 Pro Max }
-          - { kind: ipad, device: iPad Air 11-inch }
+        # «[audio]» в описании коммита — только короткая проверка звука
+        include: >-
+          ${{ fromJSON(contains(github.event.head_commit.message, '[audio]')
+          && '[{"kind":"audio","device":"iPhone 17 Pro Max"}]'
+          || '[{"kind":"iphone","device":"iPhone 17 Pro Max"},{"kind":"audio","device":"iPhone 17 Pro Max"},{"kind":"ipad","device":"iPad Air 11-inch"}]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

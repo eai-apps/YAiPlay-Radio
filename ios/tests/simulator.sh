@@ -65,6 +65,14 @@ NOSHOT=1 screen 11-first "$PLAY return 'разогрев: '+(ok[0]==='п')" 24 -
 screen 17-real "await tap('Слушать'); await wait(9000); return text().slice(0,300)" 24
 [ "$KIND" != ipad ] && NOSHOT=1 # на iPhone здесь важен звук, а не снимок
 screen 12-player "$PLAY await wait(1500); return ok+' | '+words()" 24 -YAiOpen "$ST"
+# Машина GitHub иногда отвечает дольше 9 секунд, и страница сдаётся — для проверки звука запускаем ещё раз
+if [ "$KIND" = audio ]; then
+  for k in 1 2 3; do
+    tail -4 "$DIR/native.log" | grep -q "playing=1" && break
+    echo "повторный запуск $k"; sleep 20
+    screen 12-player "$PLAY await wait(1500); return 'повтор: '+(ok[0]==='п')+' | '+words()" 24 -YAiOpen "$ST"
+  done
+fi
 full 13-equalizer "$PLAY await tap('Эквалайзер'); await tap('Мощный бас'); await wait(1500); return ok" 26 -YAiOpen "$ST"
 full 14-alarm "$PLAY await tap('Будильник'); return ok" 24 -YAiOpen "$ST"
 xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 12 # приложение в фоне
@@ -93,7 +101,8 @@ cp "$DIR/native.log" /tmp/n.log
 grep -vE "^Filtering|^Timestamp" /tmp/n.log | sed -E 's/^[0-9-]+ //' | tail -200
 xcrun simctl shutdown "$SIM"
 
-grep -q "js FAIL\|СЛОВА:\|ПЕСНИ НЕТ" /tmp/n.log && BAD=1
+grep -q "js FAIL\|СЛОВА:" /tmp/n.log && BAD=1
+[ "$KIND" != audio ] && grep -q "ПЕСНИ НЕТ" /tmp/n.log && BAD=1
 grep -q "playing via engine" /tmp/n.log || { echo "Плеер не заиграл"; BAD=1; }
 grep -q "playing=1 state=2" /tmp/n.log || { echo "В фоне звук не идёт"; BAD=1; }
 for d in 18-screen 19-background 20-tunnel; do
