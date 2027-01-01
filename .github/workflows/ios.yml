@@ -88,10 +88,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: YAiPlay-Radio-Xcode, path: /tmp/out }
+      - name: Проект для установки одной командой (служебная ветка ios-mac)
+        run: |
+          rm -rf /tmp/mb && mkdir /tmp/mb
+          (cd /tmp/out && ditto -c -k --keepParent "YAiPlay Radio" /tmp/mb/YAi-Radio.zip)
+          cd /tmp/mb && git init -q -b m && git add -A
+          git -c user.name=ios-ci -c user.email=noreply@github.com commit -qm "Проект для MacBook, сборка ${GITHUB_RUN_NUMBER}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" m:ios-mac
 
   # Каждый симулятор — на своей машине: вдвоём они её перегружают
   check:
     needs: ios
+    # «[mac]» — только пересобрать проект для MacBook, без симуляторов
+    if: ${{ !contains(github.event.head_commit.message, '[mac]') }}
     runs-on: macos-26
     timeout-minutes: 52
     strategy:
