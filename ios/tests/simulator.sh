@@ -86,7 +86,7 @@ drop() { # имя, секунд без станции
   echo "[YAi] ---- $1" >> "$DIR/native.log"
   pkill -f ios/tests/server.py; sleep "$2"
   nohup python3 ios/tests/server.py >> /tmp/server.log 2>&1 &
-  sleep 1; nc -z 127.0.0.1 8765 && echo "[YAi] станция вернулась" >> "$DIR/native.log"
+  for k in $(seq 60); do nc -z 127.0.0.1 8765 && break; sleep 1; done; echo "[YAi] станция вернулась" >> "$DIR/native.log"
   sleep 40
   echo "[YAi] ---- end $1" >> "$DIR/native.log"
 }
