@@ -1,0 +1,157 @@
+[YAi] ---- 01-main
+Filtering the log data using "composedMessage CONTAINS "[YAi]""
+Timestamp               Ty Process[PID:TID]
+2027-01-01 01:38:50.733 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] web process: 0 -> 3922
+2027-01-01 01:38:53.734 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:38:56.959 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] page loading=0
+2027-01-01 01:38:58.737 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:38:58.911 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] js: слова чисто | ширина 820×1180 | станций на экране: 7
+2027-01-01 01:39:03.739 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:08.740 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:18.745 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:33.754 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:38.756 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:48.760 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:53.764 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:39:58.765 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:03.770 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:08.772 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:13.773 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:18.775 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:23.779 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:28.780 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:33.783 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:38.786 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:43.787 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:48.792 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:53.794 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:40:58.795 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:03.799 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:08.801 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:13.804 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:18.806 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:23.809 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:28.811 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:33.813 Df YAiPlayRadio[3905:4604] (Foundation) [YAi] beat: want=0 playing=0 state=0
+[YAi] ---- 07-themes
+2027-01-01 01:41:44.657 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] web process: 0 -> 5112
+2027-01-01 01:41:44.815 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] page loading=0
+2027-01-01 01:41:48.591 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:53.592 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:41:53.757 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] js: слова чисто
+2027-01-01 01:41:58.594 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:03.598 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:08.600 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:13.603 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:18.606 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+[YAi] ---- 11-first
+2027-01-01 01:42:23.608 Df YAiPlayRadio[5094:5b10] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:33.659 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] web process: 0 -> 6306
+2027-01-01 01:42:33.859 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] page loading=0
+2027-01-01 01:42:37.662 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:42:42.197 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] connect: 127.0.0.1
+2027-01-01 01:42:42.664 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=0 state=0
+2027-01-01 01:42:47.666 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=0 state=0
+[YAi] ---- 17-real
+2027-01-01 01:42:52.668 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=0 state=0
+2027-01-01 01:42:53.045 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] js: разогрев: false
+2027-01-01 01:42:54.054 Df YAiPlayRadio[6291:6847] (Foundation) [YAi] answer: 200 audio/mpeg
+2027-01-01 01:42:54.126 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] title: YAi Test - Проверка
+2027-01-01 01:42:54.152 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] playing via engine
+2027-01-01 01:43:02.673 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:12.678 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:22.683 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:27.686 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:32.688 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:42.693 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:47.696 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:52.698 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:43:57.701 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:07.706 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:12.708 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:27.716 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:32.718 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:37.721 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:44:52.728 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:45:12.738 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:45:17.741 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:45:22.743 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:45:27.746 Df YAiPlayRadio[6291:6835] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:45:44.637 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] page loading=0
+2027-01-01 01:45:44.662 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] web process: 0 -> 7036
+2027-01-01 01:45:48.654 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:45:53.189 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] connect: icy.unitedradio.it
+2027-01-01 01:45:53.657 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=0 state=0
+2027-01-01 01:45:55.596 Df YAiPlayRadio[7033:74e5] (Foundation) [YAi] answer: 200 audio/mpeg
+2027-01-01 01:45:55.599 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] title: The Beatles - Something
+2027-01-01 01:45:55.804 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] playing via engine
+2027-01-01 01:45:58.660 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:46:03.662 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:47:13.696 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:47:18.700 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:47:33.706 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:47:48.715 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+[YAi] ---- 12-player
+2027-01-01 01:47:53.717 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:47:58.721 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:48:08.725 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:48:13.726 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:48:18.730 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:48:43.742 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:48:48.745 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:49:08.755 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:49:33.767 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:50:18.790 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:50:28.795 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:50:43.802 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:50:53.806 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:51:28.825 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:51:53.837 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:52:03.842 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:52:13.847 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:53:03.872 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:53:23.882 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:53:28.885 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:53:48.896 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:54:08.905 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:54:23.912 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:54:33.917 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:54:38.920 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:54:43.921 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:55:18.940 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:55:23.942 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:55:43.952 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:55:48.955 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:56:13.967 Df YAiPlayRadio[7033:74d1] (Foundation) [YAi] beat: want=1 playing=1 state=0
+2027-01-01 01:56:38.745 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] page loading=0
+2027-01-01 01:56:38.938 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] web process: 0 -> 8324
+2027-01-01 01:56:42.908 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:56:47.912 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:56:52.912 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:56:57.915 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:02.918 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:07.920 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:12.923 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:17.926 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:22.929 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:57:27.932 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:32.933 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:37.936 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:41.915 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] js: ПЕСНИ НЕТ | слова чисто
+2027-01-01 01:57:42.938 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:47.940 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:52.943 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:57:57.944 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:58:05.801 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=2
+2027-01-01 01:58:07.958 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=2
+2027-01-01 01:58:12.961 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=2
+2027-01-01 01:58:17.962 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=2
+2027-01-01 01:58:23.354 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=1
+2027-01-01 01:58:27.960 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:32.962 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:37.966 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:42.968 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:47.971 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:52.973 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:58:57.976 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
+2027-01-01 01:59:02.978 Df YAiPlayRadio[8310:9255] (Foundation) [YAi] beat: want=0 playing=0 state=0
