@@ -57,11 +57,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 class MainViewController: CAPBridgeViewController {
     #if DEBUG
+    private var pageLoad: NSKeyValueObservation?
     /// Автопроверка на GitHub: -YAiJS <код> выполняется на странице после запуска, результат — в журнал
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-YAiJS"), i + 1 < args.count else { return }
+        var web = 0
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in // сменился процесс — страницу перезапустила сама iOS
+            let id = (self?.webView?.value(forKey: "_webProcessIdentifier") as? NSNumber)?.intValue ?? 0
+            if id != web { NSLog("[YAi] web process: %d -> %d", web, id) }
+            web = id
+        }
+        pageLoad = webView?.observe(\.isLoading, options: [.new]) { w, _ in NSLog("[YAi] page loading=%d", w.isLoading ? 1 : 0) }
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
             let p = YAiPlayer.shared
             NSLog("[YAi] beat: want=%d playing=%d state=%d", p.want ? 1 : 0, p.playing ? 1 : 0, UIApplication.shared.applicationState.rawValue)

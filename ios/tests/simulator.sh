@@ -9,7 +9,7 @@ xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b > /dev/null
 xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array ru
 xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl install "$SIM" "$APP" || exit 1
-xcrun simctl spawn "$SIM" log stream --style compact --predicate 'eventMessage CONTAINS "[YAi]"' > "$DIR/native.log" 2>/dev/null &
+xcrun simctl spawn "$SIM" log stream --style compact --predicate 'eventMessage CONTAINS "[YAi]"' >> "$DIR/native.log" 2>/dev/null &
 LOG=$!
 
 # Помощники на странице: нажать видимую кнопку с текстом, подождать, проверить слова

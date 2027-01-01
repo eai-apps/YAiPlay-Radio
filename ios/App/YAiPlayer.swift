@@ -27,6 +27,7 @@ final class YAiPlayer: NSObject {
     private var retries = 0
     /// Идёт восстановление после обрыва: движок не останавливаем, иначе iOS усыпит приложение в фоне
     private var rescue = false
+    private var lostSince = Date()
     private var bgTask = UIBackgroundTaskIdentifier.invalid
     private var lastState = ""
     private var pausedAt: Date?
@@ -443,12 +444,13 @@ final class YAiPlayer: NSObject {
         emit("playing", "")
     }
 
-    /// Уже играло и оборвалось — тихо переподключаемся: на экране около минуты, в фоне около 5 минут (тоннель, лифт). Не стартовало — ошибка: веб-часть проверит станцию.
+    /// Уже играло и оборвалось — тихо переподключаемся: на экране 2 минуты, в фоне около 5 минут (тоннель, лифт). Не стартовало — ошибка: веб-часть проверит станцию.
     private func reconnect(_ why: String) {
         guard want else { return }
         NSLog("[YAi] lost: %@", why)
-        let limit = UIApplication.shared.applicationState == .active ? 10 : 40
-        guard startedOnce, retries < limit else { return fail(why) }
+        if retries == 0 { lostSince = Date() }
+        let limit: TimeInterval = UIApplication.shared.applicationState == .active ? 120 : 300
+        guard startedOnce, Date().timeIntervalSince(lostSince) < limit else { return fail(why) }
         retries += 1
         beginRescue()
         if !playing { emit("buffering", "reconnect:" + why) }
