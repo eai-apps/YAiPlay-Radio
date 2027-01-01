@@ -43,11 +43,22 @@ P
 echo "$list" | cut -f3 | tr '_' ' '
 echo "5 из 5. Собираю и ставлю, первый раз несколько минут. Если Mac спросит пароль от «Связки ключей», введи пароль от Mac и нажми «Разрешать всегда»"
 bad=0
+build() { xcodebuild -project "$home/new/YAiPlay Radio/YAiPlayRadio.xcodeproj" -scheme YAiPlayRadio -configuration Release -destination "id=$1" -derivedDataPath "$home/build" -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" "${@:2}" build < /dev/null; }
 while IFS=$'\t' read -r udid mode name; do
   [ "$mode" = disabled ] && { echo "✋ $name: включи на нём Настройки → Конфиденциальность и безопасность → Режим разработчика. Потом повтори команду."; bad=1; continue; }
-  if xcodebuild -project "$home/new/YAiPlay Radio/YAiPlayRadio.xcodeproj" -scheme YAiPlayRadio -configuration Release -destination "id=$udid" -derivedDataPath "$home/build" -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" build < /dev/null > "$home/log.txt" 2>&1 \
-    && xcrun devicectl device install app --device "$udid" "$home/build/Build/Products/Release-iphoneos/YAiPlayRadio.app" < /dev/null >> "$home/log.txt" 2>&1; then
+  # сначала с общей группой приложения и виджета; бесплатному Apple ID её из Терминала часто не дают — тогда ставим без неё
+  nogroup=0
+  build "$udid" > "$home/log.txt" 2>&1
+  code=$?
+  if [ $code -ne 0 ] && grep -q "application-groups" "$home/log.txt"; then
+    echo "   Apple не дал общую память для виджета. Собираю ещё раз без неё, это несколько минут."
+    nogroup=1
+    build "$udid" CODE_SIGN_ENTITLEMENTS= > "$home/log.txt" 2>&1
+    code=$?
+  fi
+  if [ $code -eq 0 ] && xcrun devicectl device install app --device "$udid" "$home/build/Build/Products/Release-iphoneos/YAiPlayRadio.app" < /dev/null >> "$home/log.txt" 2>&1; then
     echo "✅ $name: установлено"
+    [ $nogroup = 1 ] && echo "   Виджет на этой бесплатной установке не показывает название станции. Само приложение работает полностью."
     xcrun devicectl device process launch --device "$udid" $id < /dev/null >> "$home/log.txt" 2>&1 || echo "   Не открывается? На нём: Настройки → Основные → VPN и управление устройством → твой Apple ID → Доверять."
   else
     bad=1; echo "❌ $name: не получилось. Последнее из журнала:"; grep -E "error:|Error|ERROR" "$home/log.txt" | sort -u | tail -8
